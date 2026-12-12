@@ -54,6 +54,10 @@ VALUES = {
     'hiavg': 'current_avg_a', 'himin': 'current_min_a', 'himax': 'current_max_a', 'huavg': 'voltage_avg_v',
     'hwpi': 'energy_in_kwh_per_phase', 'hwpo': 'energy_out_kwh_per_phase',
     'hwi': 'meter_in_kwh', 'hwo': 'meter_out_kwh',
+    # Other generations of the meter: the same without the leading h, and the optical reader on a
+    # meter's LED (energy counter in watt-seconds, lowest and highest of the period; power in W).
+    'iavg': 'current_avg_a', 'uavg': 'voltage_avg_v',
+    'eyeemin': 'optical_counter_ws_min', 'eyeemax': 'optical_counter_ws_max', 'eyepavg': 'optical_power_w',
 }
 PACKETS = {'PhaseRealTime': 'now', 'PhaseMinute': 'last_minute', 'PhaseHour': 'last_hour', 'PhaseDay': 'last_day'}
 
@@ -136,12 +140,21 @@ def _values(data):
     out, other = {}, {}
     for key, value in (data or {}).items():
         if key in VALUES:
-            out[VALUES[key]] = value
+            out.setdefault(VALUES[key], value) if key in ('iavg', 'uavg') else out.__setitem__(VALUES[key], value)
         elif key != 'dv':
             other[key] = value
+    amps, volts = out.get('current_avg_a'), out.get('voltage_avg_v')
+    if _numbers(amps) and _numbers(volts) and len(amps) == len(volts):
+        # current times voltage: apparent power, a little above what a meter with power factor would bill
+        phases = [round(a * v / 1000, 3) for a, v in zip(amps, volts)]
+        out['power_kva_per_phase'], out['power_kva_total'] = phases, round(sum(phases), 3)
     if other:
         out['other'] = other
     return out
+
+
+def _numbers(values):
+    return isinstance(values, list) and values and all(type(v) in (int, float) for v in values)
 
 
 # ---------------------------------------------------------------- the portal

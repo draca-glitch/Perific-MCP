@@ -105,8 +105,17 @@ class ClientTest(unittest.TestCase):
         self.assertRegex(live['now']['at_utc'], r'^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$')
         self.assertEqual(live['last_minute']['meter_in_kwh'], 1234.5)
         self.assertEqual(live['last_minute']['other'], {'xnew': 1})
+        self.assertEqual(live['now']['power_kva_per_phase'], [1.617, 1.38, 0.928])
+        self.assertEqual(live['now']['power_kva_total'], 3.925)
         self.assertEqual(live['meter']['firmware'], '4.5.9-b')
         self.assertNotIn('last_hour', live)
+
+    def test_the_codes_of_other_meter_generations(self):
+        self.assertEqual(client._values({'iavg': [1.0, 2.0, 3.0], 'uavg': [230, 230, 230], 'eyepavg': [500.0], 'dv': 1}),
+                         {'current_avg_a': [1.0, 2.0, 3.0], 'voltage_avg_v': [230, 230, 230], 'optical_power_w': [500.0],
+                          'power_kva_per_phase': [0.23, 0.46, 0.69], 'power_kva_total': 1.38})
+        self.assertEqual(client._values({'hiavg': [5.0], 'iavg': [1.0]})['current_avg_a'], [5.0])
+        self.assertNotIn('power_kva_total', client._values({'hiavg': [5.0, None, 1], 'huavg': [230, 230, 230]}))
 
     def test_balancer_settings(self):
         b = self.p.balancers()

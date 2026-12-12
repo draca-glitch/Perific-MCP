@@ -60,7 +60,7 @@ An answer of the portal is reused for 30 seconds (`PERIFIC_CACHE`); `refresh: tr
 ## What a reading means
 
 Currents are amperes per phase `[L1, L2, L3]`, voltages are volts, energy is kWh. Times are the
-meter's own time zone unless a field says `utc`. `available_current_a` is what the chargers may
+meter's own time zone unless a field says `utc`. `power_kva_...` is current times voltage, worked out here. `available_current_a` is what the chargers may
 draw together on each phase. `because` lists what shaped it: `VirtualFuse` means the power tariff
 limit holds the chargers back, `Offline` that the meter is not reporting.
 

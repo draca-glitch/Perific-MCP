@@ -12,6 +12,9 @@ published by Perific; treat every line as "was so when looked at".
   A token was valid for one hour. A wrong password was never tried against the real portal.
 - Paths that start with `v2/` take `Authorization: Bearer <token>`; all others take
   `X-Authorization: <token>` (no "Bearer").
+- An older login also exists, `PUT createtoken` with the same body, answering `TokenInfo` with a
+  token valid for a year (seen in the Home Assistant integration Pokeyo-AB/homeassistant-perific,
+  not tried here). This client uses the login the web app uses.
 - `v2/auth/refresh` exists (`{"token", "refreshToken"}`); this client logs in again instead.
 - A request for an item that is not the account's answers 401 with an empty body, the same as an
   expired session would. So a 401 gets one new login, and a second 401 is reported as a refusal.
@@ -57,6 +60,11 @@ Understood from the numbers, not from documentation:
 | `hwpi`, `hwpo` | energy in and out per phase in the period, kWh | the three `hwpi` of an hour add up to the growth of `hwi` |
 | `hwi`, `hwo` | the meter's running total in and out, kWh | grows by the period's energy |
 | `dv` | unknown, always 2 | left out |
+
+Other generations of the meter send `iavg` and `uavg` (the same without the `h`), and a first
+generation optical reader sends `eyeemin`, `eyeemax` (its energy counter in watt-seconds) and
+`eyepavg` (power in W); those names come from the Home Assistant integration, no such meter was
+seen here. `power_kva_...` in an answer is this client's own sum, current times voltage.
 
 The leading `h` is taken to be the node type (the meter's first node is of type `H`); other node
 types may carry other letters. A code that is not in the table is given under `other`.
