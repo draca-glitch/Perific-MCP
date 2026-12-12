@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "perific-mcp"
+dynamic = ["version"]
+description = "Unofficial MCP server and client for the Perific (Enegic) portal: power meters and EV charging load balancing"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.9"
+authors = [{ name = "Mikael Wedlund" }]
+
+[project.scripts]
+perific = "perific.client:main"
+perific-mcp = "perific.server:main"
+
+[tool.setuptools]
+packages = ["perific"]
+
+[tool.setuptools.dynamic]
+version = { attr = "perific.__version__" }
